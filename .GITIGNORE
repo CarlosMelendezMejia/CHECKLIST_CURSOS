@@ -1,0 +1,25 @@
+# Dependencias (se regeneran con npm install)
+node_modules/
+
+# Logs de npm/node
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# Variables de entorno (si llegas a usar un .env con credenciales)
+.env
+.env.local
+
+# Archivos de pm2
+.pm2/
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+
+# Respaldos del catálogo (los que vayas generando a mano)
+data/*.bak.*

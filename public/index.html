@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de procesos · Cursos DGAPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --paper:#FFFFFF;
+    --ink:#1F2430;
+    --ink-soft:#6B7280;
+    --line:#E5E2DC;
+    --accent:#2D5F8A;
+    --accent-soft:#E8F0F6;
+    --done:#3F8F5F;
+    --done-soft:#E6F4EA;
+    --pending:#C9920C;
+    --danger:#B3432B;
+    --danger-soft:#FBEAE5;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand{font-family:'Manrope',sans-serif;}
+
+  /* ---------- Header ---------- */
+  header{
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:28px 32px 22px;
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .header-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    max-width:1080px;
+    margin:0 auto;
+    flex-wrap:wrap;
+  }
+  .brand{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:800; margin:0 0 4px;}
+  h1{font-size:23px; margin:0; font-weight:800; letter-spacing:-.01em;}
+  .subtitle{color:var(--ink-soft); font-size:14px; margin-top:4px;}
+
+  .global-progress{min-width:240px;}
+  .global-progress .label{
+    display:flex; justify-content:space-between;
+    font-size:12px; color:var(--ink-soft); margin-bottom:6px;
+  }
+  .global-progress .label b{color:var(--ink); font-weight:700;}
+  .bar-track{height:8px; border-radius:5px; background:var(--line); overflow:hidden;}
+  .bar-fill{height:100%; background:var(--accent); border-radius:5px; transition:width .35s ease;}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    max-width:1080px; margin:20px auto 0; padding:0 32px;
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  }
+  .search{
+    flex:1; min-width:200px;
+    padding:9px 14px;
+    border:1px solid var(--line); border-radius:8px;
+    font-size:14px; background:var(--paper); color:var(--ink);
+  }
+  .search:focus{outline:none; border-color:var(--accent);}
+  select{
+    padding:9px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--paper); font-size:14px; color:var(--ink);
+  }
+  .btn{
+    border:none; cursor:pointer; font-family:inherit;
+    font-size:14px; font-weight:600; border-radius:8px;
+    padding:9px 16px; transition:background .15s, color .15s;
+  }
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-primary:hover{background:#000;}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px solid var(--accent-soft);}
+  .btn-ghost:hover{background:var(--accent-soft);}
+
+  main{max-width:1080px; margin:0 auto; padding:22px 32px 80px;}
+
+  /* ---------- Cards ---------- */
+  .course{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .course-head{
+    display:flex; align-items:center; gap:16px;
+    padding:16px 18px;
+    cursor:pointer;
+  }
+  .course-id{
+    font-size:11px; color:var(--ink-soft); font-weight:600;
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:6px; padding:3px 7px; white-space:nowrap;
+  }
+  .course-main{flex:1; min-width:0;}
+  .course-title{font-weight:700; font-size:15px; line-height:1.3;}
+  .course-meta{font-size:12.5px; color:var(--ink-soft); margin-top:3px;}
+  .course-meta span{margin-right:12px;}
+
+  .strip{display:flex; gap:3px; align-items:center;}
+  .strip .tick{
+    width:9px; height:18px; border-radius:2px; background:var(--line);
+  }
+  .strip .tick.done{background:var(--done);}
+  .strip-pct{font-size:12px; font-weight:700; color:var(--ink-soft); min-width:34px; text-align:right;}
+
+  .course-actions{display:flex; gap:6px; align-items:center;}
+  .icon-btn{
+    border:none; background:transparent; cursor:pointer;
+    color:var(--ink-soft); padding:6px; border-radius:6px; font-size:15px;
+    line-height:1;
+  }
+  .icon-btn[disabled]{opacity:.35; cursor:not-allowed; pointer-events:none;}
+  .icon-btn:hover{background:var(--bg); color:var(--ink);}
+  .icon-btn.danger:hover{color:var(--danger); background:var(--danger-soft);}
+  .chevron{transition:transform .2s ease; color:var(--ink-soft);}
+  .course.open .chevron{transform:rotate(180deg);}
+
+  .badge{
+    font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:.03em;
+  }
+  .badge.ACTIVO{background:var(--done-soft); color:var(--done);}
+  .badge.PENDIENTE{background:#FFF3DA; color:var(--pending);}
+  .badge.CANCELADO{background:var(--danger-soft); color:var(--danger);}
+
+  .course-body{
+    display:none;
+    border-top:1px solid var(--line);
+    padding:16px 18px 18px;
+    background:#FCFCFA;
+  }
+  .course.open .course-body{display:block;}
+
+  .steps{display:grid; grid-template-columns:1fr; gap:6px; margin-bottom:4px;}
+  .step{
+    display:flex; align-items:center; gap:10px;
+    padding:8px 10px; border-radius:7px;
+    background:var(--paper); border:1px solid var(--line);
+  }
+  .step.done{background:var(--done-soft); border-color:#CFE8D6;}
+  .step input[type=checkbox]{
+    width:17px; height:17px; accent-color:var(--done); cursor:pointer; flex-shrink:0;
+  }
+  .step-num{font-size:11px; color:var(--ink-soft); font-weight:700; width:16px; flex-shrink:0;}
+  .step label{flex:1; font-size:13.5px; cursor:pointer;}
+  .step.done label{color:var(--done); font-weight:600;}
+
+  .extra-info{
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    font-size:12.5px; color:var(--ink-soft); display:flex; gap:18px; flex-wrap:wrap;
+  }
+  .extra-info a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .extra-info a:hover{text-decoration:underline;}
+
+  .empty{
+    text-align:center; padding:60px 20px; color:var(--ink-soft);
+  }
+  .empty b{display:block; color:var(--ink); font-size:16px; margin-bottom:4px;}
+
+  .json-hint{
+    max-width:1080px; margin:10px auto 0; padding:0 32px;
+    font-size:12px; color:var(--ink-soft);
+  }
+  .json-hint code{
+    background:var(--accent-soft); color:var(--accent);
+    padding:1px 6px; border-radius:5px; font-size:11.5px;
+  }
+  .btn[disabled]{opacity:.45; cursor:not-allowed;}
+  .load-error{
+    max-width:640px; margin:40px auto; padding:22px 24px;
+    border:1px solid #F0D5C9; background:var(--danger-soft);
+    border-radius:var(--radius); color:var(--ink);
+  }
+  .load-error b{display:block; color:var(--danger); font-size:15px; margin-bottom:6px;}
+  .load-error code{
+    display:block; background:#fff; border:1px solid var(--line);
+    border-radius:6px; padding:8px 10px; margin:10px 0; font-size:12.5px; overflow-x:auto;
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,22,28,.45);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper); border-radius:14px; width:100%; max-width:460px;
+    padding:24px; max-height:90vh; overflow-y:auto;
+  }
+  .modal h3{margin:0 0 16px; font-size:17px;}
+  .field{margin-bottom:13px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:5px;}
+  .field input, .field select{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    font-size:14px; font-family:inherit; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--accent);}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px;}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:8px;
+    font-size:13.5px; opacity:0; transition:opacity .25s, transform .25s; z-index:60;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:560px){
+    header{padding:20px 18px;}
+    .toolbar, main{padding-left:18px; padding-right:18px;}
+    .course-head{flex-wrap:wrap;}
+    .strip{order:3; width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <p class="brand">FES Aragón · Planeación Académica</p>
+      <h1>Control de procesos — Cursos DGAPA</h1>
+      <p class="subtitle">Seguimiento de correos, materiales y enlaces de cada curso</p>
+    </div>
+    <div class="global-progress">
+      <div class="label"><span>Avance general</span><b id="globalPct">0%</b></div>
+      <div class="bar-track"><div class="bar-fill" id="globalBar" style="width:0%"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <input type="text" class="search" id="searchInput" placeholder="Buscar por título, ponente o ID de curso…">
+  <select id="filterStatus">
+    <option value="">Todos los estatus</option>
+    <option value="ACTIVO">Activo</option>
+    <option value="PENDIENTE">Pendiente</option>
+    <option value="CANCELADO">Cancelado</option>
+  </select>
+  <select id="filterProgress">
+    <option value="">Todo el avance</option>
+    <option value="incomplete">Sin terminar</option>
+    <option value="complete">Completos</option>
+  </select>
+  <button class="btn btn-ghost" id="rereadBtn">↻ Releer del servidor</button>
+  <button class="btn btn-primary" id="addBtn">+ Agregar curso</button>
+</div>
+
+<main id="courseList"></main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Agregar curso</h3>
+    <form id="courseForm">
+      <input type="hidden" id="editId">
+      <div class="field-row">
+        <div class="field"><label>ID de curso</label><input id="f_idCurso" required></div>
+        <div class="field"><label>Estatus</label>
+          <select id="f_estatus">
+            <option value="ACTIVO">Activo</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Título del curso</label><input id="f_titulo" required></div>
+      <div class="field"><label>Ponente</label><input id="f_ponente" required></div>
+      <div class="field-row">
+        <div class="field"><label>Fecha</label><input id="f_fecha" placeholder="22 de junio" required></div>
+        <div class="field"><label>Hora de inicio</label><input id="f_hora" placeholder="10:00" required></div>
+      </div>
+      <div class="field"><label>Asignación / responsable</label><input id="f_asignacion"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Guardar curso</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------------------------------------------------
+   Pasos del proceso a controlar por curso (orden = flujo real)
+--------------------------------------------------------- */
+const STEP_DEFS = [
+  { key:'correoInvitacion', label:'Correo de invitación enviado al ponente' },
+  { key:'confirmacionPonente', label:'Confirmación del ponente recibida' },
+  { key:'caratula', label:'Carátula del curso recibida' },
+  { key:'audio', label:'Audio de la presentación recibido' },
+  { key:'video', label:'Video de la presentación recibido' },
+  { key:'videoIntro', label:'Video introductorio cargado' },
+  { key:'videollamada', label:'Enlace de videollamada confirmado' },
+  { key:'classroom', label:'Classroom creado y enlace enviado' },
+  { key:'cierre', label:'Correo de agradecimiento / cierre enviado' },
+];
+
+const API_URL = '/api/cursos';
+
+let courses = [];
+let loadError = null;
+
+function defaultSteps(base){
+  const steps = {};
+  STEP_DEFS.forEach(s => steps[s.key] = false);
+  steps.caratula = !!base.caratula;
+  steps.audio = !!base.audio;
+  steps.video = !!base.video;
+  steps.videoIntro = !!base.enlaceVideoIntro;
+  steps.videollamada = !!base.enlaceVideollamada;
+  steps.classroom = !!base.enlaceClassroom;
+  return steps;
+}
+
+function normalizeCourse(c){
+  return {
+    id: c.id || ('c_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+    idCurso: c.idCurso ?? '',
+    titulo: c.titulo ?? '',
+    asignacion: c.asignacion ?? '',
+    ponente: c.ponente ?? '',
+    fecha: c.fecha ?? '',
+    hora: c.hora ?? '',
+    estatus: c.estatus || 'ACTIVO',
+    enlaceVideoIntro: c.enlaceVideoIntro ?? '',
+    enlaceVideollamada: c.enlaceVideollamada ?? '',
+    enlaceClassroom: c.enlaceClassroom ?? '',
+    steps: c.steps ? { ...defaultSteps({}), ...c.steps } : defaultSteps(c),
+    open: false,
+  };
+}
+
+/* ---------------------------------------------------------
+   Comunicación con el servidor: el JSON vive en el backend
+   (data/cursos_dgapa.json) y se lee/escribe vía /api/cursos.
+--------------------------------------------------------- */
+async function loadCourses(){
+  try{
+    const res = await fetch(API_URL, { cache:'no-store' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(!Array.isArray(data)) throw new Error('Respuesta inesperada del servidor');
+    courses = data.map(normalizeCourse);
+    loadError = null;
+  }catch(err){
+    loadError = err.message || String(err);
+    courses = [];
+  }
+}
+
+async function saveCourses(){
+  try{
+    const toSave = courses.map(({ open, ...rest }) => rest);
+    const res = await fetch(API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(toSave),
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+  }catch(err){
+    showToast('No se pudo guardar en el servidor');
+  }
+}
+
+async function init(){
+  await loadCourses();
+  render();
+}
+
+/* ---------------------------------------------------------
+   Render de la lista
+--------------------------------------------------------- */
+const listEl = document.getElementById('courseList');
+const searchInput = document.getElementById('searchInput');
+const filterStatus = document.getElementById('filterStatus');
+const filterProgress = document.getElementById('filterProgress');
+const addBtn = document.getElementById('addBtn');
+const rereadBtn = document.getElementById('rereadBtn');
+
+function progressOf(course){
+  const total = STEP_DEFS.length;
+  const done = STEP_DEFS.filter(s => course.steps[s.key]).length;
+  return { done, total, pct: Math.round((done/total)*100) };
+}
+
+function render(){
+  if(loadError){
+    listEl.innerHTML = `
+      <div class="load-error">
+        <b>No se pudo conectar con el servidor</b>
+        Verifica que el proceso de Node (<code>node server.js</code>) esté corriendo y que esta
+        página se esté sirviendo desde él (no abierta por doble clic).
+        <code>Detalle técnico: ${escapeHtml(loadError)}</code>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="init()">Reintentar</button></div>
+      </div>`;
+    document.getElementById('globalBar').style.width = '0%';
+    document.getElementById('globalPct').textContent = '0%';
+    return;
+  }
+
+  const term = searchInput.value.trim().toLowerCase();
+  const statusF = filterStatus.value;
+  const progF = filterProgress.value;
+
+  const filtered = courses.filter(c => {
+    if(statusF && c.estatus !== statusF) return false;
+    const p = progressOf(c);
+    if(progF === 'complete' && p.pct !== 100) return false;
+    if(progF === 'incomplete' && p.pct === 100) return false;
+    if(term){
+      const haystack = (c.titulo+' '+c.ponente+' '+c.idCurso+' '+(c.asignacion||'')).toLowerCase();
+      if(!haystack.includes(term)) return false;
+    }
+    return true;
+  });
+
+  if(filtered.length === 0){
+    listEl.innerHTML = `<div class="empty"><b>Sin resultados</b>Ajusta la búsqueda o los filtros, o agrega un curso nuevo.</div>`;
+  } else {
+    listEl.innerHTML = filtered.map(c => renderCourse(c)).join('');
+  }
+
+  const totalSteps = courses.length * STEP_DEFS.length;
+  const doneSteps = courses.reduce((sum,c) => sum + progressOf(c).done, 0);
+  const pct = totalSteps ? Math.round((doneSteps/totalSteps)*100) : 0;
+  document.getElementById('globalBar').style.width = pct + '%';
+  document.getElementById('globalPct').textContent = pct + '%';
+}
+
+function renderCourse(c){
+  const p = progressOf(c);
+  const ticks = STEP_DEFS.map(s => `<div class="tick ${c.steps[s.key] ? 'done':''}"></div>`).join('');
+  const steps = STEP_DEFS.map((s,i) => `
+    <div class="step ${c.steps[s.key] ? 'done':''}">
+      <span class="step-num">${i+1}</span>
+      <input type="checkbox" id="${c.id}_${s.key}" ${c.steps[s.key] ? 'checked':''} onchange="toggleStep('${c.id}','${s.key}')">
+      <label for="${c.id}_${s.key}">${s.label}</label>
+    </div>`).join('');
+
+  const links = [];
+  if(c.enlaceVideoIntro) links.push(`<a href="${c.enlaceVideoIntro}" target="_blank" rel="noopener">Material / video introductorio ↗</a>`);
+  if(c.enlaceVideollamada) links.push(`<a href="${c.enlaceVideollamada}" target="_blank" rel="noopener">Videollamada ↗</a>`);
+  if(c.enlaceClassroom) links.push(`<a href="${c.enlaceClassroom}" target="_blank" rel="noopener">Classroom ↗</a>`);
+
+  return `
+  <div class="course ${c.open ? 'open':''}" id="card_${c.id}">
+    <div class="course-head" onclick="toggleOpen('${c.id}')">
+      <span class="course-id">#${c.idCurso}</span>
+      <div class="course-main">
+        <div class="course-title">${escapeHtml(c.titulo)}</div>
+        <div class="course-meta">
+          <span>📅 ${escapeHtml(c.fecha)} · ${escapeHtml(c.hora)}</span>
+          <span>🎤 ${escapeHtml(c.ponente)}</span>
+          ${c.asignacion ? `<span>👤 ${escapeHtml(c.asignacion)}</span>` : ''}
+        </div>
+      </div>
+      <span class="badge ${c.estatus}">${c.estatus}</span>
+      <div class="strip">${ticks}<span class="strip-pct">${p.pct}%</span></div>
+      <div class="course-actions">
+        <button class="icon-btn" title="Editar" onclick="event.stopPropagation(); openEdit('${c.id}')">✎</button>
+        <button class="icon-btn danger" title="Eliminar" onclick="event.stopPropagation(); deleteCourse('${c.id}')">🗑</button>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="course-body">
+      <div class="steps">${steps}</div>
+      ${links.length ? `<div class="extra-info">${links.join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------------------------------------------------------
+   Acciones (cada una guarda en el servidor al terminar)
+--------------------------------------------------------- */
+function toggleOpen(id){
+  const c = courses.find(c => c.id === id);
+  c.open = !c.open;
+  render();
+}
+
+async function toggleStep(id, key){
+  const c = courses.find(c => c.id === id);
+  c.steps[key] = !c.steps[key];
+  c.open = true;
+  render();
+  await saveCourses();
+  showToast(c.steps[key] ? 'Paso marcado como hecho' : 'Paso desmarcado');
+}
+
+async function deleteCourse(id){
+  const c = courses.find(c => c.id === id);
+  if(!confirm(`¿Eliminar "${c.titulo}" del control de procesos?`)) return;
+  courses = courses.filter(c => c.id !== id);
+  render();
+  await saveCourses();
+  showToast('Curso eliminado');
+}
+
+/* ---------------------------------------------------------
+   Modal alta / edición
+--------------------------------------------------------- */
+const overlay = document.getElementById('overlay');
+const form = document.getElementById('courseForm');
+
+addBtn.onclick = () => openModal();
+document.getElementById('cancelBtn').onclick = closeModal;
+overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(); });
+
+function openModal(){
+  document.getElementById('modalTitle').textContent = 'Agregar curso';
+  document.getElementById('editId').value = '';
+  form.reset();
+  document.getElementById('f_estatus').value = 'ACTIVO';
+  overlay.classList.add('show');
+  document.getElementById('f_idCurso').focus();
+}
+
+function openEdit(id){
+  const c = courses.find(c => c.id === id);
+  document.getElementById('modalTitle').textContent = 'Editar curso';
+  document.getElementById('editId').value = id;
+  document.getElementById('f_idCurso').value = c.idCurso;
+  document.getElementById('f_estatus').value = c.estatus;
+  document.getElementById('f_titulo').value = c.titulo;
+  document.getElementById('f_ponente').value = c.ponente;
+  document.getElementById('f_fecha').value = c.fecha;
+  document.getElementById('f_hora').value = c.hora;
+  document.getElementById('f_asignacion').value = c.asignacion || '';
+  overlay.classList.add('show');
+}
+
+function closeModal(){ overlay.classList.remove('show'); }
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const editId = document.getElementById('editId').value;
+  const data = {
+    idCurso: document.getElementById('f_idCurso').value.trim(),
+    estatus: document.getElementById('f_estatus').value,
+    titulo: document.getElementById('f_titulo').value.trim(),
+    ponente: document.getElementById('f_ponente').value.trim(),
+    fecha: document.getElementById('f_fecha').value.trim(),
+    hora: document.getElementById('f_hora').value.trim(),
+    asignacion: document.getElementById('f_asignacion').value.trim(),
+  };
+
+  if(editId){
+    const c = courses.find(c => c.id === editId);
+    Object.assign(c, data);
+    showToast('Curso actualizado');
+  } else {
+    courses.unshift(normalizeCourse(data));
+    showToast('Curso agregado');
+  }
+  closeModal();
+  render();
+  await saveCourses();
+});
+
+/* ---------------------------------------------------------
+   Filtros y releer del servidor
+--------------------------------------------------------- */
+searchInput.addEventListener('input', render);
+filterStatus.addEventListener('change', render);
+filterProgress.addEventListener('change', render);
+rereadBtn.onclick = async () => { await loadCourses(); render(); showToast('Catálogo releído'); };
+
+/* ---------------------------------------------------------
+   Toast
+--------------------------------------------------------- */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+init();
+</script>
+</body>
+</html>

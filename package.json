@@ -1,0 +1,13 @@
+{
+  "name": "dgapa-checklist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control de procesos para cursos DGAPA - FES Aragón",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}
